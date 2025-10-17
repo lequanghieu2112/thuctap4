@@ -1,0 +1,33 @@
+services:
+  web:
+    image: php:8.2-apache
+    container_name: clamav-web
+    ports:
+      - "80:80"
+    volumes:
+      - ./uploads:/var/www/html/uploads
+      - ./index.php:/var/www/html/index.php
+      - ./scan.php:/var/www/html/scan.php
+      - ./config.php:/var/www/html/config.php
+      - ./history.php:/var/www/html/history.php
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
+    restart: unless-stopped
+    depends_on:
+      - clamav
+
+  clamav:
+    image: clamav/clamav:latest
+    container_name: clamav-scanner  
+    volumes:
+      - ./clamav-data:/var/lib/clamav
+      - ./uploads:/scandir
+    environment:
+      - CLAMAV_NO_FRESHCLAMD=false
+      - CLAMAV_NO_CLAMD=false
+    ports:
+      - "3310:3310"
+    restart: unless-stopped
+
+volumes:
+  clamav-data:
